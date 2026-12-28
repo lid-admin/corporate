@@ -83,18 +83,22 @@
       <a href="recruit.html" aria-current="page">募集情報</a>
       <a class="nav-external" href="https://farm.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
         FARM
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+        </svg>
+        <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
+      </a>
+      <a class="nav-external" href="https://event.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
+        イベント
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
         </svg>
         <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
       </a>
       <a class="nav-cta" href="contact.html">お問い合わせ</a>
     </nav>
-    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false"
-      aria-label="メニューを開く">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" aria-hidden="true">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="メニューを開く">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M3 6h18M3 12h18M3 18h18" />
       </svg>
     </button>
@@ -162,42 +166,42 @@
   <script>
     // assets/site.js（defer）の実行後に走らせるため DOMContentLoaded を待つ
     document.addEventListener('DOMContentLoaded', () => {
-    (async function () {
-      const list = document.getElementById('recruit-list');
-      try {
-        const data = await LID.fetchJSON('data/recruit.json');
+      (async function () {
+        const list = document.getElementById('recruit-list');
+        try {
+          const data = await LID.fetchJSON('data/recruit.json');
 
-        // open: false にするだけで募集停止を表示できる
-        if (!data || data.open === false) {
-          list.classList.remove('cols-2');
-          list.innerHTML =
-            '<div class="notice"><p><strong>現在、協力隊員の募集は行っていません。</strong></p>' +
-            '<p style="margin-top:8px;">次回の募集についてはお問い合わせください。' +
-            '<a href="contact.html">お問い合わせはこちら</a></p></div>';
-          return;
-        }
+          // open: false にするだけで募集停止を表示できる
+          if (!data || data.open === false) {
+            list.classList.remove('cols-2');
+            list.innerHTML =
+              '<div class="notice"><p><strong>現在、協力隊員の募集は行っていません。</strong></p>' +
+              '<p style="margin-top:8px;">次回の募集についてはお問い合わせください。' +
+              '<a href="contact.html">お問い合わせはこちら</a></p></div>';
+            return;
+          }
 
-        const positions = Array.isArray(data.positions) ? data.positions : [];
-        list.innerHTML = positions.map(pos => {
-          const rows = (pos.items || []).map(item => `
+          const positions = Array.isArray(data.positions) ? data.positions : [];
+          list.innerHTML = positions.map(pos => {
+            const rows = (pos.items || []).map(item => `
             <div class="dl-row">
               <dt>${LID.escapeHtml(item.label)}</dt>
               <dd>${LID.escapeHtml(item.value).replace(/\n/g, '<br>')}</dd>
             </div>`).join('');
 
-          return `<div class="card recruit-card">
+            return `<div class="card recruit-card">
             <h2>${LID.escapeHtml(pos.title)}</h2>
             ${pos.lead ? `<p class="recruit-lead">${LID.escapeHtml(pos.lead)}</p>` : ''}
             <dl>${rows}</dl>
             ${pos.note ? `<p class="recruit-note">${LID.escapeHtml(pos.note)}</p>` : ''}
           </div>`;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        LID.renderNotice(list,
-          '募集情報を読み込めませんでした。お電話（0854-62-3122）でお問い合わせください。', true);
-      }
-    })();
+          }).join('');
+        } catch (err) {
+          console.error(err);
+          LID.renderNotice(list,
+            '募集情報を読み込めませんでした。お電話（0854-62-3122）でお問い合わせください。', true);
+        }
+      })();
     });
   </script>
 

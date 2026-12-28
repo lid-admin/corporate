@@ -110,18 +110,22 @@
       <a href="recruit.html">募集情報</a>
       <a class="nav-external" href="https://farm.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
         FARM
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+        </svg>
+        <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
+      </a>
+      <a class="nav-external" href="https://event.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
+        イベント
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
         </svg>
         <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
       </a>
       <a class="nav-cta" href="contact.html">お問い合わせ</a>
     </nav>
-    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false"
-      aria-label="メニューを開く">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" aria-hidden="true">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="メニューを開く">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M3 6h18M3 12h18M3 18h18" />
       </svg>
     </button>
@@ -174,76 +178,76 @@
   <script>
     // assets/site.js（defer）の実行後に走らせるため DOMContentLoaded を待つ
     document.addEventListener('DOMContentLoaded', () => {
-    (function () {
-      const params = new URLSearchParams(location.search);
-      const statusEl = document.getElementById('filter-status');
-      const barEl = document.getElementById('filter-bar');
+      (function () {
+        const params = new URLSearchParams(location.search);
+        const statusEl = document.getElementById('filter-status');
+        const barEl = document.getElementById('filter-bar');
 
-      // 絞り込み中の表示。解除リンクを必ず添える
-      function showStatus(kind, label, count) {
-        if (!kind) { statusEl.hidden = true; return; }
-        const kindName = { member: 'メンバー', area: '事業分野', tag: 'タグ' }[kind] || '';
-        statusEl.hidden = false;
-        statusEl.innerHTML =
-          `<span>${kindName}「<strong>${LID.escapeHtml(label)}</strong>」の活動レポート（${count}件）</span>` +
-          `<a href="reports.html">すべて表示</a>`;
-      }
-
-      // タグのピルを描画する。並び順は data/tags.json の記載順に従う。
-      // 設定に無いタグがデータ側にあっても、取りこぼさないよう末尾に出す。
-      function renderFilterBar(reports, cfg) {
-        const counts = {};
-        reports.forEach(r => { if (r.tag) counts[r.tag] = (counts[r.tag] || 0) + 1; });
-
-        const configured = LID.tagNames(cfg).filter(t => counts[t]);
-        const extras = Object.keys(counts).filter(t => configured.indexOf(t) === -1);
-        const ordered = configured.concat(extras);
-
-        const activeTag = params.get('tag');
-        const isAll = !params.get('tag') && !params.get('area') && !params.get('member');
-
-        let html = `<a class="btn-pill${isAll ? ' is-active' : ''}" href="reports.html"` +
-          `${isAll ? ' aria-current="true"' : ''}>すべて（${reports.length}件）</a>`;
-
-        html += ordered.map(tag => {
-          const active = tag === activeTag;
-          return `<a class="btn-pill${active ? ' is-active' : ''}"` +
-            ` href="reports.html?tag=${encodeURIComponent(tag)}"${active ? ' aria-current="true"' : ''}>` +
-            `${LID.escapeHtml(tag)}（${counts[tag]}件）</a>`;
-        }).join('');
-
-        barEl.innerHTML = html;
-
-        // 設定に無いタグは書き間違いの可能性があるため、開発者に知らせる
-        const unknown = LID.unknownTags(cfg, reports);
-        if (unknown.length) {
-          console.warn('data/tags.json に無いタグが使われています:',
-            unknown.map(u => `${u.name}（${u.count}件）`).join(', '));
+        // 絞り込み中の表示。解除リンクを必ず添える
+        function showStatus(kind, label, count) {
+          if (!kind) { statusEl.hidden = true; return; }
+          const kindName = { member: 'メンバー', area: '事業分野', tag: 'タグ' }[kind] || '';
+          statusEl.hidden = false;
+          statusEl.innerHTML =
+            `<span>${kindName}「<strong>${LID.escapeHtml(label)}</strong>」の活動レポート（${count}件）</span>` +
+            `<a href="reports.html">すべて表示</a>`;
         }
-      }
 
-      LID.initReportList({
-        listId: 'report-list',
-        moreWrapId: 'report-more',
-        moreBtnId: 'report-more-btn',
-        step: 12,
-        onRender: function (info) {
-          renderFilterBar(info.reports, info.tagConfig);
-          showStatus(info.kind, info.label, info.count);
-        },
-        onEmpty: function (kind, label) {
-          // 0件・未知の値はエラーにせず「該当なし」として扱う
-          const list = document.getElementById('report-list');
-          list.innerHTML =
-            '<div class="notice">該当する活動レポートはありません。' +
-            '<a href="reports.html">すべての活動レポートを見る</a></div>';
-          showStatus(kind, label, 0);
-          Promise.all([LID.fetchJSON('data/reports.json'), LID.loadTags()])
-            .then(([reports, cfg]) => renderFilterBar(reports, cfg))
-            .catch(() => {});
+        // タグのピルを描画する。並び順は data/tags.json の記載順に従う。
+        // 設定に無いタグがデータ側にあっても、取りこぼさないよう末尾に出す。
+        function renderFilterBar(reports, cfg) {
+          const counts = {};
+          reports.forEach(r => { if (r.tag) counts[r.tag] = (counts[r.tag] || 0) + 1; });
+
+          const configured = LID.tagNames(cfg).filter(t => counts[t]);
+          const extras = Object.keys(counts).filter(t => configured.indexOf(t) === -1);
+          const ordered = configured.concat(extras);
+
+          const activeTag = params.get('tag');
+          const isAll = !params.get('tag') && !params.get('area') && !params.get('member');
+
+          let html = `<a class="btn-pill${isAll ? ' is-active' : ''}" href="reports.html"` +
+            `${isAll ? ' aria-current="true"' : ''}>すべて（${reports.length}件）</a>`;
+
+          html += ordered.map(tag => {
+            const active = tag === activeTag;
+            return `<a class="btn-pill${active ? ' is-active' : ''}"` +
+              ` href="reports.html?tag=${encodeURIComponent(tag)}"${active ? ' aria-current="true"' : ''}>` +
+              `${LID.escapeHtml(tag)}（${counts[tag]}件）</a>`;
+          }).join('');
+
+          barEl.innerHTML = html;
+
+          // 設定に無いタグは書き間違いの可能性があるため、開発者に知らせる
+          const unknown = LID.unknownTags(cfg, reports);
+          if (unknown.length) {
+            console.warn('data/tags.json に無いタグが使われています:',
+              unknown.map(u => `${u.name}（${u.count}件）`).join(', '));
+          }
         }
-      });
-    })();
+
+        LID.initReportList({
+          listId: 'report-list',
+          moreWrapId: 'report-more',
+          moreBtnId: 'report-more-btn',
+          step: 12,
+          onRender: function (info) {
+            renderFilterBar(info.reports, info.tagConfig);
+            showStatus(info.kind, info.label, info.count);
+          },
+          onEmpty: function (kind, label) {
+            // 0件・未知の値はエラーにせず「該当なし」として扱う
+            const list = document.getElementById('report-list');
+            list.innerHTML =
+              '<div class="notice">該当する活動レポートはありません。' +
+              '<a href="reports.html">すべての活動レポートを見る</a></div>';
+            showStatus(kind, label, 0);
+            Promise.all([LID.fetchJSON('data/reports.json'), LID.loadTags()])
+              .then(([reports, cfg]) => renderFilterBar(reports, cfg))
+              .catch(() => { });
+          }
+        });
+      })();
     });
   </script>
 
