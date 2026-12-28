@@ -104,18 +104,22 @@
       <a href="recruit.html">募集情報</a>
       <a class="nav-external" href="https://farm.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
         FARM
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+        </svg>
+        <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
+      </a>
+      <a class="nav-external" href="https://event.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
+        イベント
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
         </svg>
         <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
       </a>
       <a class="nav-cta" href="contact.html">お問い合わせ</a>
     </nav>
-    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false"
-      aria-label="メニューを開く">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" aria-hidden="true">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="メニューを開く">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M3 6h18M3 12h18M3 18h18" />
       </svg>
     </button>
@@ -133,8 +137,7 @@
 
         <div class="card service-card" data-area="IT">
           <figure class="service-illust">
-            <img src="images/service-it.jpg" alt="ノートパソコンを手に大きなモニターの前に立つ人のイラスト" width="480" height="480" loading="lazy"
-              onerror="this.onerror=null;this.src='images/placeholder.svg'">
+            <img src="images/service-it.jpg" alt="ノートパソコンを手に大きなモニターの前に立つ人のイラスト" width="480" height="480" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg'">
           </figure>
           <span class="en">DIGITAL</span>
           <h3>IT</h3>
@@ -145,8 +148,7 @@
 
         <div class="card service-card kaki" data-area="観光">
           <figure class="service-illust">
-            <img src="images/service-kanko.jpg" alt="道標の立つ山道を歩くハイカー2人のイラスト" width="480" height="480" loading="lazy"
-              onerror="this.onerror=null;this.src='images/placeholder.svg'">
+            <img src="images/service-kanko.jpg" alt="道標の立つ山道を歩くハイカー2人のイラスト" width="480" height="480" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg'">
           </figure>
           <span class="en">TOURISM</span>
           <h3>観光</h3>
@@ -157,8 +159,7 @@
 
         <div class="card service-card" data-area="農業">
           <figure class="service-illust">
-            <img src="images/service-nogyo.jpg" alt="野菜畑で作業する2人のイラスト" width="480" height="480" loading="lazy"
-              onerror="this.onerror=null;this.src='images/placeholder.svg'">
+            <img src="images/service-nogyo.jpg" alt="野菜畑で作業する2人のイラスト" width="480" height="480" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg'">
           </figure>
           <span class="en">AGRICULTURE</span>
           <h3>農業</h3>
@@ -168,8 +169,7 @@
 
         <div class="card service-card kaki" data-area="保育・福祉">
           <figure class="service-illust">
-            <img src="images/service-care.jpg" alt="積み重ねた本の上に座る子ども2人のイラスト" width="480" height="480" loading="lazy"
-              onerror="this.onerror=null;this.src='images/placeholder.svg'">
+            <img src="images/service-care.jpg" alt="積み重ねた本の上に座る子ども2人のイラスト" width="480" height="480" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg'">
           </figure>
           <span class="en">CARE</span>
           <h3>保育・福祉</h3>
@@ -205,29 +205,29 @@
     // 分野→タグの対応表は assets/site.js が単一の情報源として持つ。
     // assets/site.js（defer）の実行後に走らせるため DOMContentLoaded を待つ
     document.addEventListener('DOMContentLoaded', () => {
-    (async function () {
-      try {
-        const [reports, cfg] = await Promise.all([
-          LID.fetchJSON('data/reports.json'),
-          LID.loadTags()
-        ]);
-        if (!Array.isArray(reports)) return;
+      (async function () {
+        try {
+          const [reports, cfg] = await Promise.all([
+            LID.fetchJSON('data/reports.json'),
+            LID.loadTags()
+          ]);
+          if (!Array.isArray(reports)) return;
 
-        document.querySelectorAll('.service-card').forEach(card => {
-          const area = card.dataset.area;
-          const tags = LID.tagsOfArea(cfg, area);
-          const count = reports.filter(r => tags.indexOf(r.tag) !== -1).length;
-          const slot = card.querySelector('.report-link-slot');
-          if (!slot || count === 0) return;   // 0件の分野はリンクごと出さない
+          document.querySelectorAll('.service-card').forEach(card => {
+            const area = card.dataset.area;
+            const tags = LID.tagsOfArea(cfg, area);
+            const count = reports.filter(r => tags.indexOf(r.tag) !== -1).length;
+            const slot = card.querySelector('.report-link-slot');
+            if (!slot || count === 0) return;   // 0件の分野はリンクごと出さない
 
-          slot.outerHTML = `<a class="service-report-link"
+            slot.outerHTML = `<a class="service-report-link"
             href="reports.html?area=${encodeURIComponent(area)}">${LID.escapeHtml(area)} の活動レポートを見る（${count}件）→</a>`;
-        });
-      } catch (err) {
-        console.error(err);
-        // 説明文は静的HTMLなので、読み込みに失敗してもページは読める
-      }
-    })();
+          });
+        } catch (err) {
+          console.error(err);
+          // 説明文は静的HTMLなので、読み込みに失敗してもページは読める
+        }
+      })();
     });
   </script>
 

@@ -131,18 +131,22 @@
       <a href="recruit.html">募集情報</a>
       <a class="nav-external" href="https://farm.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
         FARM
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+        </svg>
+        <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
+      </a>
+      <a class="nav-external" href="https://event.lid-iinan.com/" target="_blank" rel="noopener noreferrer">
+        イベント
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
         </svg>
         <span class="visually-hidden">（別サイトが新しいタブで開きます）</span>
       </a>
       <a class="nav-cta" href="contact.html">お問い合わせ</a>
     </nav>
-    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false"
-      aria-label="メニューを開く">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" aria-hidden="true">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="メニューを開く">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M3 6h18M3 12h18M3 18h18" />
       </svg>
     </button>
@@ -184,37 +188,37 @@
   <script>
     // assets/site.js（defer）の実行後に走らせるため DOMContentLoaded を待つ
     document.addEventListener('DOMContentLoaded', () => {
-    (async function () {
-      const list = document.getElementById('member-list');
-      try {
-        const [members, reports] = await Promise.all([
-          LID.fetchJSON('data/members.json'),
-          LID.fetchJSON('data/reports.json').catch(() => [])
-        ]);
-        if (!Array.isArray(members)) throw new Error('members.json が配列ではありません');
+      (async function () {
+        const list = document.getElementById('member-list');
+        try {
+          const [members, reports] = await Promise.all([
+            LID.fetchJSON('data/members.json'),
+            LID.fetchJSON('data/reports.json').catch(() => [])
+          ]);
+          if (!Array.isArray(members)) throw new Error('members.json が配列ではありません');
 
-        const sorted = members
-          .filter(m => m && m.id && m.name)
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
+          const sorted = members
+            .filter(m => m && m.id && m.name)
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-        list.innerHTML = sorted.map(m => {
-          // 執筆件数。matchKeys で表記ゆれ（氏名／姓のみ）を吸収する
-          const count = Array.isArray(reports)
-            ? reports.filter(r => LID.matchAuthor(r, m.matchKeys || [])).length
-            : 0;
+          list.innerHTML = sorted.map(m => {
+            // 執筆件数。matchKeys で表記ゆれ（氏名／姓のみ）を吸収する
+            const count = Array.isArray(reports)
+              ? reports.filter(r => LID.matchAuthor(r, m.matchKeys || [])).length
+              : 0;
 
-          const avatar = m.image
-            ? `<img class="avatar" src="${LID.escapeHtml(m.image)}" alt="${LID.escapeHtml(m.name)}" loading="lazy"
+            const avatar = m.image
+              ? `<img class="avatar" src="${LID.escapeHtml(m.image)}" alt="${LID.escapeHtml(m.name)}" loading="lazy"
                  onerror="this.onerror=null;this.src='images/placeholder.svg'">`
-            : `<span class="avatar-initial" aria-hidden="true">${LID.escapeHtml(m.name.charAt(0))}</span>`;
+              : `<span class="avatar-initial" aria-hidden="true">${LID.escapeHtml(m.name.charAt(0))}</span>`;
 
-          // 0件のメンバーは導線を出さない
-          const link = count > 0
-            ? `<a class="member-report-link"
+            // 0件のメンバーは導線を出さない
+            const link = count > 0
+              ? `<a class="member-report-link"
                  href="reports.html?member=${encodeURIComponent(m.id)}">${LID.escapeHtml(m.name)} の活動レポート（${count}件）→</a>`
-            : '';
+              : '';
 
-          return `<div class="card member-card">
+            return `<div class="card member-card">
             <div class="member-head">
               ${avatar}
               <div>
@@ -226,12 +230,12 @@
             <p class="member-bio">${LID.escapeHtml(m.bio || '')}</p>
             ${link}
           </div>`;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        LID.renderNotice(list, 'メンバー情報を読み込めませんでした。時間をおいて再度お試しください。', true);
-      }
-    })();
+          }).join('');
+        } catch (err) {
+          console.error(err);
+          LID.renderNotice(list, 'メンバー情報を読み込めませんでした。時間をおいて再度お試しください。', true);
+        }
+      })();
     });
   </script>
 
